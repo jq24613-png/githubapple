@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>Device Integrity | IMEI Status Demo</title>
+<style>
+:root{--bg:#080d18;--panel:#101a2b;--panel2:#0c1422;--line:#20314b;--text:#edf4ff;--muted:#91a4bf;--blue:#65a9ff;--cyan:#62e0e6;--green:#42d6a0;--amber:#ffc46b;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#17335b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{height:76px;border-bottom:1px solid #1b2a40;display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,22px);background:#080d18cc;backdrop-filter:blur(14px);position:sticky;top:0;z-index:5}
+.brand{display:flex;gap:12px;align-items:center;font-weight:700;letter-spacing:.08em;font-size:13px}.brandmark{width:34px;height:34px;border:1px solid #42658d;border-radius:11px;display:grid;place-items:center;color:var(--cyan);font-size:18px}
+.status-pill{border:1px solid #28445f;color:#9fc9ef;border-radius:30px;padding:6px 11px;font-size:11px;letter-spacing:.1em}
+main{max-width:1120px;margin:auto;padding:64px 24px 80px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-.045em;margin:16px 0 20px;max-width:850px}h1 span{color:#75b8ff}.lead{color:#b2c1d5;font-size:17px;max-width:760px;line-height:1.8}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin-top:42px}.card{background:linear-gradient(145deg,#142239,#0d1727);border:1px solid var(--line);border-radius:20px;padding:27px;box-shadow:0 20px 60px #0002}
+.card h2{font-size:19px;margin:0 0 12px}.card p{color:var(--muted);margin:0}.definition{display:grid;grid-template-columns:42px 1fr;gap:14px;margin-top:20px}.ico{width:42px;height:42px;border-radius:13px;background:#173456;color:var(--cyan);display:grid;place-items:center;font-size:19px}
+.good{border-color:#245b54;background:linear-gradient(145deg,#102a2b,#0d1b27)}.good .ico{background:#16483f;color:var(--green)}
+.note{margin-top:22px;padding:14px 16px;border-left:3px solid var(--amber);background:#2a241b;color:#d8c7a7;border-radius:0 10px 10px 0;font-size:13px}
+.actions{display:flex;gap:12px;align-items:center;margin-top:30px;flex-wrap:wrap}button{border:0;border-radius:12px;padding:14px 21px;font-weight:700;font-size:14px;cursor:pointer;transition:.2s}button:hover{transform:translateY(-2px);filter:brightness(1.08)}.primary{background:linear-gradient(100deg,#6ab4ff,#5de0df);color:#071322}.secondary{background:#17263c;color:#c9dcf4;border:1px solid #2a4261}
+.page{display:none}.page.active{display:block;animation:fade .45s ease}@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.loading{display:none;position:fixed;inset:0;background:#070c16f2;z-index:20;align-items:center;justify-content:center;flex-direction:column;gap:18px}.loading.show{display:flex}.spinner{width:48px;height:48px;border:3px solid #223651;border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.loading small{color:var(--muted);letter-spacing:.13em;text-transform:uppercase}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:25px}.back{background:transparent;color:#9bb6d5;padding:8px 0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.field{display:flex;flex-direction:column;gap:9px}.field label{font-size:12px;color:#a9bad0;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.field input,.field select{width:100%;padding:15px;background:#091322;border:1px solid #2a3d58;border-radius:11px;color:#edf4ff;font:inherit;outline:none}.field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #65a9ff20}.full{grid-column:1/-1}.hint{font-size:12px;color:#7f93ad}.submit-row{display:flex;align-items:center;gap:15px;margin-top:24px;flex-wrap:wrap}
+.result{display:none;margin-top:25px}.result.show{display:block;animation:fade .4s}.result-head{display:flex;align-items:center;gap:16px}.result-icon{width:54px;height:54px;border-radius:16px;background:#3b2c1d;color:var(--amber);display:grid;place-items:center;font-size:25px}.result h2{margin:0;font-size:23px}.result-head p{margin:4px 0 0;color:var(--muted)}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}.metric{padding:15px;background:#091423;border:1px solid #20334d;border-radius:12px}.metric span{display:block;color:#8297b3;font-size:10px;letter-spacing:.12em;text-transform:uppercase}.metric strong{display:block;margin-top:6px;font-size:14px;overflow-wrap:anywhere}.country-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.country{font-size:12px;border:1px solid #31445f;background:#142239;border-radius:30px;padding:6px 10px;color:#bfd0e5}
+.disclaimer{margin-top:22px;padding:15px;border:1px solid #5b4a2d;background:#282216;border-radius:12px;color:#d7c49d;font-size:12px;line-height:1.7}
+footer{border-top:1px solid #1b2a40;padding:24px;text-align:center;color:#71839c;font-size:11px;letter-spacing:.04em}
+@media(max-width:760px){main{padding:42px 18px 60px}.hero-grid,.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.result-grid{grid-template-columns:1fr 1fr}.toolbar{align-items:flex-start;flex-direction:column}.status-pill{font-size:9px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="brandmark">◈</div> DEVICE <span style="color:#70c6df">INTEGRITY</span></div><div class="status-pill">IMEI INTELLIGENCE · DEMO ENVIRONMENT</div></header>
+<main>
+<section id="intro" class="page active">
+ <div class="eyebrow">Device verification / knowledge base</div>
+ <h1>Know the status.<br><span>Understand the risk.</span></h1>
+ <p class="lead">An IMEI is a unique identification number assigned to a mobile device with cellular connectivity. It helps identify equipment on mobile networks and can be used by operators and authorized services to review a device’s reported status.</p>
+ <div class="hero-grid">
+  <article class="card">
+   <h2>What does “blacklist” mean?</h2>
+   <p>A device may be added to an industry or carrier blocklist when it has been reported lost or stolen, is associated with fraud, or has another status that requires network restrictions. If an IMEI is blacklisted, participating mobile networks may refuse cellular service for that device.</p>
+   <div class="definition"><div class="ico">⌕</div><div><strong>Blacklisted / flagged</strong><p>A reported or restricted status. The device may be unable to connect to participating cellular networks. The reason and coverage depend on the reporting organization and country.</p></div></div>
+   <div class="definition good"><div class="ico">✓</div><div><strong>Clear / not reported</strong><p>No blacklist report is indicated in the database checked at that time. This does not guarantee ownership, payment status, activation eligibility, or future network access.</p></div></div>
+   <div class="note">Important: a “clear” result is not proof that a device is legally owned or free of carrier financing obligations. Always verify with the seller and the relevant carrier.</div>
+  </article>
+  <article class="card">
+   <div class="eyebrow">How it works</div><h2 style="margin-top:12px">A simple status review</h2>
+   <p>Choose a device family and model, enter its 15-digit IMEI, then review a sample report showing how a verification service might present a result.</p>
+   <div style="margin:26px 0 8px;color:#6f8ba9;font-size:11px;letter-spacing:.14em">VERIFICATION FLOW</div>
+   <div style="display:flex;align-items:center;gap:12px;margin:14px 0"><div class="ico">01</div><div><strong>Identify device</strong><p>Model and IMEI input</p></div></div>
+   <div style="display:flex;align-items:center;gap:12px;margin:14px 0"><div class="ico">02</div><div><strong>Run simulation</strong><p>Animated diagnostic sequence</p></div></div>
+   <div style="display:flex;align-items:center;gap:12px;margin:14px 0"><div class="ico">03</div><div><strong>View report</strong><p>Status and illustrative risk notes</p></div></div>
+   <div class="actions"><button class="primary" onclick="navigate('checker')">Open IMEI checker →</button><span class="hint">About 10 seconds · Demo only</span></div>
+  </article>
+ </div>
+</section>
+
+<section id="checker" class="page">
+ <div class="toolbar"><button class="back" onclick="navigate('intro')">← Back to overview</button><div class="status-pill">SECURE INPUT · LOCAL DEMO</div></div>
+ <div class="eyebrow">Apple Watch / device lookup</div>
+ <h1 style="font-size:clamp(34px,5vw,52px)">Check your <span>device.</span></h1>
+ <p class="lead">Select the Apple Watch model and enter its IMEI to generate an illustrative status report.</p>
+ <div class="card" style="margin-top:30px">
+  <div class="form-grid">
+   <div class="field"><label for="family">Product family</label><select id="family"><option>Apple Watch</option></select></div>
+   <div class="field"><label for="model">Model</label><select id="model"></select></div>
+   <div class="field full"><label for="imei">IMEI number</label><input id="imei" inputmode="numeric" maxlength="15" placeholder="Enter 15-digit IMEI" autocomplete="off"><div class="hint">Digits only. You can usually find the IMEI in Settings → General → About, or on the original packaging.</div></div>
+  </div>
+  <div class="submit-row"><button class="primary" onclick="runCheck()">Run status check →</button><span class="hint" id="validation">Your entry is processed only in this browser demo.</span></div>
+  <div class="result" id="result">
+   <div class="card" style="padding:22px;margin-top:10px">
+    <div class="result-head"><div class="result-icon" id="resultIcon">!</div><div><div class="eyebrow">SIMULATED REPORT</div><h2 id="resultTitle">BLACKLIST STATUS</h2><p id="resultSub">Illustrative result only</p></div></div>
+    <div class="result-grid">
+     <div class="metric"><span>Device model</span><strong id="outModel">—</strong></div>
+     <div class="metric"><span>IMEI submitted</span><strong id="outImei">—</strong></div>
+     <div class="metric"><span>Sample reference</span><strong id="outRef">—</strong></div>
+    </div>
+    <div style="margin-top:20px"><strong>Possible restriction context</strong><p id="outReason" style="color:#a9bad0;margin:8px 0 0"></p></div>
+    <div style="margin-top:20px"><strong>Illustrative regional coverage</strong><p style="color:#8fa4bf;font-size:12px;margin:5px 0">Examples of South American markets where carrier policies and blacklist participation may differ:</p><div class="country-list" id="countries"></div></div>
+    <div class="disclaimer"><strong>DEMO NOTICE — NOT A REAL IMEI LOOKUP.</strong> This report is generated locally for interface demonstration. It does not query Apple, carriers, GSMA, or any blacklist database. The displayed status is randomly simulated and must not be used to buy, sell, unlock, or assess a device. For a real check, contact the relevant mobile operator or an authorized verification provider.</div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+<div class="loading" id="loading"><div class="spinner"></div><div style="font-weight:700;letter-spacing:.12em">INITIALIZING DEVICE REVIEW</div><small id="loadingText">Preparing secure session…</small></div>
+<footer>DEVICE INTEGRITY · INDEPENDENT EDUCATIONAL DEMO · NOT AFFILIATED WITH APPLE INC.</footer>
+<script>
+const models = [
+"Apple Watch (1st generation)","Apple Watch Series 1","Apple Watch Series 2","Apple Watch Series 3","Apple Watch Series 4","Apple Watch Series 5","Apple Watch SE (1st generation)","Apple Watch Series 6","Apple Watch Series 7","Apple Watch SE (2nd generation)","Apple Watch Series 8","Apple Watch Ultra","Apple Watch Series 9","Apple Watch Ultra 2","Apple Watch Series 10","Apple Watch Series 11","Apple Watch SE 3","Apple Watch Ultra 3"
+];
+const modelSelect=document.getElementById('model');
+models.forEach((m)=>{const o=document.createElement('option');o.textContent=m;modelSelect.appendChild(o)});
+function navigate(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function delay(ms){return new Promise(r=>setTimeout(r,ms))}
+async function runCheck(){
+ const imei=document.getElementById('imei').value.replace(/\D/g,'');
+ const validation=document.getElementById('validation');
+ if(!/^\d{15}$/.test(imei)){validation.textContent='Please enter exactly 15 digits.';validation.style.color='#ff9aa8';document.getElementById('imei').focus();return}
+ validation.textContent='Input accepted for demo simulation.';validation.style.color='#91a4bf';
+ document.getElementById('result').classList.remove('show');
+ const loading=document.getElementById('loading');loading.classList.add('show');
+ const messages=['Validating IMEI format…','Resolving device profile…','Simulating network status review…','Preparing illustrative report…'];
+ for(let i=0;i<messages.length;i++){document.getElementById('loadingText').textContent=messages[i];await delay(650)}
+ // Fixed blacklist scenario for interface testing. This is not a live database lookup.
+ const flagged=true;
+ const countries=['Bolivia','Brazil','Argentina','Chile','Peru','Colombia','Ecuador','Paraguay','Uruguay','Venezuela','Guyana','Suriname'];
+ document.getElementById('resultIcon').textContent=flagged?'!':'✓';
+ document.getElementById('resultIcon').style.color=flagged?'#ffc46b':'#42d6a0';
+ document.getElementById('resultIcon').style.background=flagged?'#3b2c1d':'#153d37';
+ document.getElementById('resultTitle').textContent=flagged?'BLACKLIST — FLAGGED (SIMULATED)':'CLEAR — NOT REPORTED (SIMULATED)';
+ document.getElementById('resultSub').textContent=flagged?'Demo scenario: blacklist status is forced for every submitted IMEI.':'Sample scenario: no report is indicated in this fictional result.';
+ document.getElementById('outModel').textContent=modelSelect.value;
+ document.getElementById('outImei').textContent=imei.replace(/(\d{4})(?=\d)/g,'$1 ').trim();
+ document.getElementById('outRef').textContent='DEMO-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ document.getElementById('outReason').textContent=flagged?'Illustrative possible reasons include a lost or stolen report, suspected fraud, an unpaid device agreement, or a carrier administrative restriction. This demo does not identify the actual reason or confirm that any carrier has blocked this IMEI.':'This fictional sample shows no blacklist report. A real “clear” result should still be checked against carrier financing, activation lock, ownership records, and the operator’s own systems.';
+ document.getElementById('countries').innerHTML=countries.map(c=>'<span class="country">'+c+'</span>').join('');
+ loading.classList.remove('show');document.getElementById('result').classList.add('show');
+ document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('imei').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,15)});
+</script>
+</body>
+</html>
